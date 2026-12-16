@@ -109,6 +109,25 @@ class CarController(CarControllerBase):
     self.last_torque = 0.0
 
   def update(self, CC, CS, now_nanos):
+    # card can observe a pedal press before the next control command arrives.
+    # Honor that input immediately, without changing authority or the caller's command.
+    if self.CP.carFingerprint == CAR.ACURA_MDX_4G:
+      braking_while_moving = CS.out.brakePressed and not CS.out.standstill
+      holding = CS.out.standstill and CC.actuators.longControlState == LongCtrlState.stopping and CC.actuators.accel <= 0
+      override_long = (CS.out.brakePressed and not holding) or CS.out.gasPressed
+      prevent_resume = CC.cruiseControl.resume and (CS.out.brakePressed or CS.out.gasPressed)
+      if (braking_while_moving and CC.latActive) or (override_long and CC.longActive) or prevent_resume:
+        current = CC.as_builder()
+        if braking_while_moving:
+          current.latActive = False
+          current.actuators.torque = 0.
+          self.last_torque = 0.
+        if override_long:
+          current.longActive = False
+          current.actuators.accel = 0.
+        current.cruiseControl.resume = False
+        CC = current.as_reader()
+
     actuators = CC.actuators
     hud_control = CC.hudControl
     hud_v_cruise = hud_control.setSpeed / CS.v_cruise_factor if hud_control.speedVisible else 255

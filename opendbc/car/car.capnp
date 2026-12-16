@@ -187,6 +187,8 @@ struct CarState {
   steeringRateDeg @15 :Float32;    # optional
   steeringTorque @8 :Float32;      # Native CAN units, only needed on cars where it's used for control
   steeringTorqueEps @27 :Float32;  # Native CAN units, only needed on cars where it's used for control
+  steerControlActive @62 :Bool;    # EPS control status, meaningful only with a recent steerStatusMonoTime
+  steerStatusMonoTime @63 :UInt64; # Timestamp of accepted EPS status in ns, 0 if unavailable
   steeringPressed @9 :Bool;        # is the user overring the steering wheel?
   steeringDisengage @58 :Bool;     # more force than steeringPressed, disengages for applicable brands
   steerFaultTemporary @35 :Bool;
