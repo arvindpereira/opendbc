@@ -8,8 +8,8 @@ from opendbc.car.honda.values import CAR, CruiseButtons
 def interface(alpha):
   cp = CarInterface.get_params(CAR.ACURA_MDX_4G, {0: {}, 1: {0x1be: 3, 0x1a3: 8}, 2: {0x33da: 5}}, [], alpha, False, False)
   ci = CarInterface(cp.as_reader())
+  ci.update([])  # Initialize Honda HUD state before applying the synthetic control inputs.
   ci.CS.out = structs.CarState(canValid=True, vEgo=10.)
-  ci.CS.lkas_hud = ci.CS.acc_hud = False
   return ci
 
 
